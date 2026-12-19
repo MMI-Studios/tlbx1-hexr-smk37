@@ -1,0 +1,8 @@
+/build/
+/tools-local/
+/web/hexr.wasm
+/web/update-release.json
+/assets/stock/*.fwsc
+__pycache__/
+*.pyc
+*.log

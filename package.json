@@ -1,0 +1,13 @@
+{
+  "name": "tlbx-hexr-smk37",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "version:sync": "node tools/version-sync.mjs",
+    "test": "python3 tools/build.py test",
+    "wasm": "python3 tools/build.py wasm",
+    "smk": "python3 tools/build.py smk",
+    "package": "node tools/package.mjs"
+  }
+}
