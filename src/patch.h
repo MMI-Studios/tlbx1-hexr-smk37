@@ -3,7 +3,8 @@
 #define TLBX_PATCH_H
 #include <stdint.h>
 enum {AF_PATCH_IDLE,AF_PATCH_LOAD,AF_PATCH_SAVE};
-enum {AF_PATCH_READY,AF_PATCH_SAVED,AF_PATCH_LOADED,AF_PATCH_ERROR,AF_PATCH_BUSY};
+enum {AF_PATCH_READY,AF_PATCH_SAVED,AF_PATCH_LOADED,AF_PATCH_ERROR,AF_PATCH_BUSY,AF_PATCH_FULL};
+void af_patch_full(unsigned id);
 #define AF_PATCH_BYTES 2304u
 void af_patch_reset(void);
 void af_patch_origin(unsigned);

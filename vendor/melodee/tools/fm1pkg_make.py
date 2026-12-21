@@ -113,7 +113,8 @@ def flash_image(app, key):
     # ---- head
     spl_off = 0xA0
     isd_off = spl_off + len(spl)
-    assert isd_off + len(isd) <= 0x4000
+    if isd_off + len(isd) > 0x4000:
+        raise ValueError("ISD overruns the reserved area")
     f[spl_off:spl_off + len(spl)] = spl
     f[isd_off:isd_off + len(isd)] = isd
     top = (entry(crc16(spl), spl_off, len(spl), 0x00, 0x00, 0, "uboot.boot") +
@@ -148,7 +149,8 @@ def flash_image(app, key):
     cfg = entry(crc16(cfg_body), 0x20, 0x20 + len(cfg_body), 0x83, 0xFF, 1, "cfg") + cfg_body
     region = bytearray(area + cfg)
     sfc(region, 0, len(region), 0, key)
-    assert 0x4000 + len(region) <= FLASH_SIZE, "the app area overruns its partition (the Prophet banks above it)"
+    if 0x4000 + len(region) > FLASH_SIZE:
+        raise ValueError("the app area overruns its partition (the Prophet banks above it)")
     f[0x4000:0x4000 + len(region)] = region
     return bytes(f)
 
