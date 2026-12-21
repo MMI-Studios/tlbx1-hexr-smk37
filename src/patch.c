@@ -57,6 +57,9 @@ int af_patch_load(unsigned i){
  slot=i-64;bytes=0;pending=AF_PATCH_LOAD;request_id++;status=AF_PATCH_BUSY;return 1;
 }
 int af_patch_save(unsigned s){if(s>=64||pending)return 0;slot=s;capture();pending=AF_PATCH_SAVE;request_id++;status=AF_PATCH_BUSY;return 1;}
+void af_patch_full(unsigned id){
+ if(pending==AF_PATCH_SAVE&&id==request_id){pending=0;status=AF_PATCH_FULL;}
+}
 int af_patch_complete(unsigned id,int success,unsigned n){
  if(!pending||id!=request_id)return 0;
  unsigned op=pending;pending=0;
@@ -104,9 +107,7 @@ int af_patch_draw(unsigned view,unsigned playing){
  ui_text(8,100,224,UI_MUTED,view==10?(confirm==AF_PATCH_SAVE?"SAVE USER PATCH?":selection<64&&af_patch_factory_sequence(selection)?"LOAD SOUND + SEQ?":"LOAD PATTERN?"):"ARROWS / K1: PATCH");
  ui_text(8,130,224,UI_INK,view==10?"P1 CONFIRM / P2 CANCEL":"P1 LOAD / P2 HOME");
  if(view!=10)ui_text(8,156,224,UI_INK,"P3 SAVE / P4 BANKS");
- #ifdef TD_BOARD
- if(selection>=64)ui_text(8,205,224,UI_ORANGE,"RAM / UNTIL OFF");
-#endif
+ if(status==AF_PATCH_FULL)ui_text(8,205,224,UI_ORANGE,"GROUP FULL: TRY NEXT SLOT");
  ui_text(8,185,224,status==AF_PATCH_ERROR?UI_ORANGE:UI_MUTED,status==AF_PATCH_BUSY?"STORAGE BUSY":status==AF_PATCH_ERROR?"STORAGE FAILED / EMPTY":status==AF_PATCH_SAVED?"SAVED":status==AF_PATCH_LOADED?"LOADED":"");
  }ui_text(8,UI_FOOT,224,playing?UI_ORANGE:UI_MUTED,playing?"PLAY":"STOP");return 1;
 }

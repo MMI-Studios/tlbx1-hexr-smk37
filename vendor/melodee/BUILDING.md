@@ -1,5 +1,11 @@
 # Building Melodee
 
+> This directory contains a subset of the upstream FM-1 sources. The
+> instructions below describe the full upstream tree, including scripts,
+> generators and startup files omitted from this distribution. For this
+> SMK-37 instrument use `python3 tools/build.py smk` from the instrument
+> repository root with the toolchain configured as in its release workflow.
+
 The build makes three files in `build/`:
 
 | File | What |
