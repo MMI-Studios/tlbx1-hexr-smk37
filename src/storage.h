@@ -5,6 +5,7 @@
 #define AF_STORE_SLOTS 16u
 #define AF_STORE_MAX 3840u
 #define AF_STORE_PATCH_MAX 2304u
+#define AF_STORE_FULL (-5)
 #define AF_STORE_FIRST 0x9d000u
 #define AF_STORE_END 0xbd000u
 #define AF_STORE_MARKER 0xfe000u
@@ -20,6 +21,12 @@ typedef struct {
 #define AF_OWNER 0x314f5848u
 #define AF_LEGACY_FIRST 0u
 #define AF_LEGACY_MARKER 0u
+#define AF_CLEAN_END 0xbd000u
+#define AF_AUDIO_FIRST 0xc2000u
+int af_storage_restore_pending(af_storage*);
+int af_storage_begin_restore(af_storage*);
+int af_storage_backup_read(af_storage*,unsigned,void*,unsigned);
+int af_storage_validate_sector(unsigned,const uint8_t*);
 int af_storage_switch(af_storage*,uint32_t,unsigned,uint8_t*);
 int af_library_read(af_storage*,unsigned,unsigned,uint8_t*,uint32_t*);
 int af_library_write(af_storage*,unsigned,const uint8_t*,unsigned);

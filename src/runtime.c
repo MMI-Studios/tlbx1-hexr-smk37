@@ -24,7 +24,8 @@ static const uint8_t limits[]={0,100,100,15,198,16,15,0};
 static const char*const tone_names[]={"LEVEL","ATTACK MS","DECAY","RELEASE","CUTOFF","TUNE"};
 static const char*const fxnames[]={"DRIVE","CHORUS","DELAY","REVERB","LEVEL","PAN","GLIDE"};
 static int clip(int v,int lo,int hi){return v<lo?lo:v>hi?hi:v;}
-static unsigned frames(void){return FE_RATE*15u/patterns[active].tempo;}
+static unsigned clock_age,clock_period,clock_seen;
+static unsigned frames(void){if(chase&&clock_period)return clock_period*6u;return FE_RATE*15u/patterns[active].tempo;}
 static void copy(void*d,const void*s,unsigned n){
  uint8_t*a=d;const uint8_t*b=s;while(n--)*a++=*b++;
 }
@@ -151,6 +152,7 @@ static void advance(void){
  if(!position&&song){slot=(slot+1)%length;select_pattern(order[slot]);}
  row_start();
 }
+void af_reset_controls(void){shift=pad_changed=0;pressed=16;}
 void af_release(void){
  playing=elapsed=position=ticks=0;
  fe_reset();clear(keys,sizeof keys);
@@ -160,7 +162,7 @@ static void start(void){
 }
 void af_init(void){
  view=V_HOME;edit=active=channel=position=page=shift=cursor=0;
- global=visual=sample=dirty=hold=armed=preset=slot=song=midi=chase=0;
+ global=visual=sample=dirty=hold=armed=preset=slot=song=midi=chase=0;clock_seen=clock_period=0;
  length=4;order_cursor=0;master=100;oct=4;pressed=16;
  fe_init();vf_fx_init();af_visual_reset();af_patch_reset();
  for(unsigned i=0;i<8;i++){order[i]=i;generate(patterns+i,i);}
@@ -171,6 +173,7 @@ void af_render_q15(int32_t*out,unsigned n){
   unsigned step=frames(),take=n>32?32:n;
   if(playing&&!chase&&elapsed>=step){elapsed=0;advance();step=frames();}
   if(playing&&!chase&&take>step-elapsed)take=step-elapsed;
+  if(chase&&clock_age<FE_RATE)clock_age+=take;
   fe_render(out,take);
   vf_fx_process(out,take,patterns[active].tempo);
   for(unsigned i=0;i<take*2;i++)out[i]=out[i]*(int)master/127;
@@ -211,14 +214,18 @@ void af_midi(unsigned s,unsigned n,unsigned v){
  if(s>=248){
   if(!chase)return;
   if(s==250)start();
-  if(s==252)af_release();
+  if(s==252){playing=0;clock_seen=0;fe_reset();clear(keys,sizeof keys);}
+  if(s==248){
+   if(clock_seen&&clock_age>=FE_RATE/160&&clock_age<=FE_RATE/10)clock_period=clock_age;
+   clock_age=0;clock_seen=1;
+  }
   if(s==251)playing=1;
   if(s==248&&playing&&++ticks>=6){ticks=elapsed=0;advance();}
   return;
  }
  if(n>127||v>127)return;
  if((s&240)==144||(s&240)==128)note(n,(s&240)==144?v:0);
- if((s&240)==176&&n==123)af_release();
+ if((s&240)==176&&n==123){fe_reset();clear(keys,sizeof keys);}
 }
 unsigned vf_setting(unsigned i){return i==1?hold:i==5?master:0;}
 int vf_set_setting(unsigned i,unsigned v){
@@ -328,7 +335,7 @@ void af_encoder(unsigned k,int d){
    if(k==4)order[order_cursor]=move(order[order_cursor],d,0,7);
   }else if(global==3){
    if(k==0)midi=move(midi,d,0,15);
-   if(k==1){chase=d>0;ticks=0;}
+   if(k==1){chase=d>0;ticks=clock_period=clock_seen=0;}
   }
  }
 }

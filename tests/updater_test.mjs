@@ -16,7 +16,8 @@ if(process.argv.includes('--package')){
  const bytes=new Uint8Array(await readFile(new URL('../build/smk/hexr-update.bin',import.meta.url)));
  const pkg=await parsePackage(bytes,meta.sha256);
  assert.equal(pkg.product,'SMK-37_988');
- assert.equal(pkg.version,'HexR 0.1');
+ const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url)));
+ assert.equal(pkg.version,'HexR '+version);
  assert.equal(pkg.format,2);
  assert.equal(bytes.length,meta.bytes);
  bytes[2048]^=1;

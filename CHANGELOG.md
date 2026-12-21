@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] - 2026-12-19
+
+- Added a two-pass restore that checks the backup before writing, verifies each sector and commits bank ownership last. Retry an interrupted restore with the updated updater and matching firmware.
+- Protected legacy saves during setup. The updater now saves persistent audio with the running instrument’s patches and settings. Complete restores reproduce every audio slot. Older patch-only backups leave audio unchanged.
+- Improved USB MIDI recovery and updater port selection during reconnects.
+- Corrected external clock and note release handling. A full pattern group now reports a capacity error and preserves existing patterns.
+
 ## [0.1.0] - 2026-12-19
 
 - Added shared SMK-37 storage and verified backup and restore in the updater. Compatible updates keep saves. Confirming an instrument switch erases the previous banks and settings. Back up each instrument before switching.
